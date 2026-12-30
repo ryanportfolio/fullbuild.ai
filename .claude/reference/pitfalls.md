@@ -109,13 +109,12 @@ revives it, but with `lagSmoothing(0)` the whole accumulated delta applies in
 one tick — timelines jump straight to their end, so pacing cannot be observed
 there.
 
-Verification that actually works: run `scripts/capture.mjs` (Playwright with
-background-throttling disabled) against a live dev server. It yields real
+Verification that actually works: run `scripts/capture.mjs` (Playwright in the
+shared test Chrome) against a live dev server. It yields real
 timing, working IntersectionObserver state flips, live pen telemetry, and
-screenshots. The script hardcodes `localhost:3117` — that port may be held by
+screenshots. It defaults to `localhost:3117`, and that port may be held by
 a STALE orphan server from an earlier session (sentinel-check the HTML before
-trusting it); copy the script to `.tmp/` with the port swapped to your own
-dev server instead.
+trusting it). Set `CAPTURE_URL` to your own dev server instead.
 
 ## pathLength=1 + GSAP autoRound = stroke DRAW never actually animated (2026-07-20)
 
@@ -362,14 +361,16 @@ still return fresh pixels at 1 Hz, so a static DOM shot survives; every frame
 timing, scroll narrative, Lenis/GSAP/R3F run and the Layline pixel-ratio
 governor read garbage.
 
-Fix: `scripts/lib/launch-chrome.mjs` -> `launchPlacedChrome()`. It places the
-window on a display that is not holding the foreground window, then hands the
+Fix: ordinary checks use `connectSharedChrome()` (`scripts/lib/shared-browser.mjs`),
+one offscreen, muted Chrome for all sessions. Work that needs its own browser
+(frame timing, heavy 3D, special flags) uses `scripts/lib/launch-chrome.mjs` ->
+`launchPlacedChrome()`. It places the window on a display that is not holding the foreground window, then hands the
 foreground back to the window that had it. `CHROME_PLACE` picks the mode:
 `other-monitor` (default), `offscreen` (parked at -2400,-2400, rendered but
 never visible, and the fallback when only one display is attached), or `here`.
 Both placed modes held 100.5 fps on a 100 Hz panel, same as an unplaced window.
 
-Notes: `--window-position` applies to the first window of a launch, so one
+Notes for `launchPlacedChrome()`: `--window-position` applies to the first window of a launch, so one
 launch per run. Placement is Windows-only and degrades to a plain headed launch
 elsewhere. The DIP-to-pixel mapping assumes both displays share a scale factor.
 

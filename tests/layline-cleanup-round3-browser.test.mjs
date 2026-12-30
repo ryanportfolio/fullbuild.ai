@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { launchPlacedChrome } from "../scripts/lib/launch-chrome.mjs";
+import { connectSharedChrome } from "../scripts/lib/shared-browser.mjs";
 
 const baseUrl = process.env.LAYLINE_BROWSER_TEST_URL;
 
@@ -9,7 +9,7 @@ test(
   "Method Enter and Space toggle the disclosure without releasing the race brief",
   { skip: baseUrl ? false : "set LAYLINE_BROWSER_TEST_URL to a running local app" },
   async () => {
-    const browser = await launchPlacedChrome();
+    const browser = await connectSharedChrome();
 
     try {
       for (const viewport of [

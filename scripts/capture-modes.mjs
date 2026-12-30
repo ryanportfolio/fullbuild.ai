@@ -1,15 +1,17 @@
 /* Mobile + reduced-motion verification captures. */
-import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { connectSharedChrome } from './lib/shared-browser.mjs';
 
 const outDir = '.tmp/modes';
 mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch({ args: ['--disable-background-timer-throttling', '--use-gl=angle'] });
+const browser = await connectSharedChrome({ purpose: 'capture modes' });
 
 // ---- mobile 390x844 ----
 {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  // the shared Chrome shows scrollbars, which would narrow the page by about 15 px
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: '::-webkit-scrollbar { display: none }' }))));
   await page.goto('http://localhost:3117', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2600);
   await page.evaluate(() => window.__plot && window.__plot.seek(999999));
@@ -51,6 +53,8 @@ const browser = await chromium.launch({ args: ['--disable-background-timer-throt
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
+  // the shared Chrome shows scrollbars, which would narrow the page by about 15 px
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: '::-webkit-scrollbar { display: none }' }))));
   await page.goto('http://localhost:3117', { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   const facts = await page.evaluate(() => ({
