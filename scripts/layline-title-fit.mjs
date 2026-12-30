@@ -13,16 +13,16 @@
  *   node scripts/layline-title-fit.mjs
  *
  * Headed Chrome, never headless: this page renders WebGL, and headless puts it
- * through SwiftShader on the CPU. The window is placed off the operator's
- * display by launchPlacedChrome.
+ * through SwiftShader on the CPU. connectSharedChrome joins the offscreen test
+ * Chrome that every session on this machine shares.
  */
-import { launchPlacedChrome } from "./lib/launch-chrome.mjs";
+import { connectSharedChrome } from "./lib/shared-browser.mjs";
 
 const URL = process.env.LAYLINE_URL ?? "http://localhost:44311/prototype/layline/races";
 const NAMES = ["Summer fleet race", "Winter series race 2", "Autumn invitational"];
 const WIDTHS = [1920, 1728, 1600, 1440, 1366, 1280, 1180, 1024, 960];
 
-const browser = await launchPlacedChrome();
+const browser = await connectSharedChrome({ purpose: "layline title fit" });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(URL, { waitUntil: "load" });
 await page.waitForSelector('[class*="raceName"]', { timeout: 45000 });
