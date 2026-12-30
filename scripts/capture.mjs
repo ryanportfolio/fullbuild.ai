@@ -1,7 +1,8 @@
 /* Capture harness for The Working Set.
    Frame-freeze approach: step-scroll (fires ScrollTrigger), wait for DRAW,
    freeze gsap ticker via dev handle, screenshot, thaw. Both themes.
-   Usage: node .tmp/capture.mjs [outDir] [--dark] [--states 0,2,3,4,rev] [--health]
+   CAPTURE_URL points it at another dev server (default http://localhost:3117).
+   Usage: node scripts/capture.mjs [outDir] [--dark] [--states 0,2,3,4,rev] [--health]
 */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,7 +23,7 @@ if (dark) {
     document.documentElement.dataset.theme = 'dark';
   });
 }
-await page.goto('http://localhost:3117', { waitUntil: 'networkidle' });
+await page.goto(process.env.CAPTURE_URL || 'http://localhost:3117', { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600); // masthead plot + first DRAW
 
 if (pinHealth) {
